@@ -1,6 +1,6 @@
 # .exe'yi çift tıklanmış gibi açar: Edge penceresi gelmeli, pencere kapanınca program da kapanmalı.
 $ErrorActionPreference = 'Stop'
-$env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'Ömer Şahin'
+$env:LOCALAPPDATA = Join-Path $env:TEMP 'Ömer Şahin'
 New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
 $profil = Join-Path $env:LOCALAPPDATA 'bulut-model\durum\pencere'
 function Pencereler { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profil*" }) }

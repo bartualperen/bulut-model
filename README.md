@@ -4,13 +4,14 @@ Ekran kartın yetmediğinde büyük bir Ollama modelini, saatlik kiralanan bir e
 Vast.ai'de uygun makineyi bulur, sen fiyatı onaylayınca kiralar, modeli kurar ve bu bilgisayara
 `http://127.0.0.1:11435` adresinden bağlar. İşin bitince makineyi siler.
 
-**[BulutModel.exe'yi indir (Windows 10/11)](https://github.com/bartualperen/bulut-model/releases/latest)**
+> **Windows sürümü hazırlanıyor.** `BulutModel.exe`, Windows'ta denendikten sonra
+> [Releases](https://github.com/bartualperen/bulut-model/releases) sayfasına konacak. Linux'ta şimdiden çalışır.
 
 ![Sohbet ekranı: solda modelle sohbet, sağda harcama, kalan süre ve bitirme düğmesi](paket/ekran.jpg)
 
 ## Pencere uygulaması
 
-**Windows 10/11:** Yukarıdaki sayfadan `BulutModel.exe` dosyasını indirip çift tıkla. Kurulum ya da Python gerekmez.
+**Windows 10/11:** `BulutModel.exe` dosyasını indirip çift tıkla. Kurulum ya da Python gerekmez.
 
 - İmzasız olduğu için Windows ilk açılışta "Windows kişisel bilgisayarınızı korudu" diyebilir: **Ek bilgi > Yine de çalıştır**.
 - Program ilk açılışta Vast.ai hesabını bağlamayı adım adım anlatır. Herkes **kendi** hesabını ve kredisini kullanır.
@@ -26,9 +27,15 @@ Ayarlar ve anahtar Windows'ta `%LOCALAPPDATA%\bulut-model` klasöründedir.
 
 ### .exe'yi üretmek
 
-PyInstaller yalnızca çalıştığı sistem için derler, bu yüzden Windows'ta: `pip install pyinstaller` ve
-`pyinstaller paket/BulutModel.spec`. `.github/workflows/windows.yml` bunu GitHub'ın Windows makinesinde yapar,
-testleri de orada çalıştırır; `v` ile başlayan bir etiket gönderilince `.exe`'yi Releases sayfasına koyar.
+PyInstaller yalnızca çalıştığı sistem için derler, bu yüzden Windows'ta:
+
+```
+pip install pyinstaller pytest asyncssh
+pyinstaller paket/BulutModel.spec
+python -m pytest tests/test_sistem.py tests/test_secim.py tests/test_pencere.py
+```
+
+`BULUT_MODEL_EXE=dist\BulutModel.exe` tanımlıysa aynı testler hazır `.exe` ile çalışır.
 
 ## Komut satırı
 
