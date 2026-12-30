@@ -289,6 +289,11 @@ def pencere(s):
     p.calis(s.acma)
 
 
+def kontrol(s):
+    from . import kontrol as k
+    return k.calis()
+
+
 def ayristirici():
     p = argparse.ArgumentParser(prog="bulut-model", description="Vast.ai'de Ollama modeli kiralar, çalıştırır, siler.")
     alt = p.add_subparsers(dest="komut", required=True, metavar="KOMUT")
@@ -326,6 +331,7 @@ def ayristirici():
     k = alt.add_parser("pencere", help="pencere uygulamasını aç")
     k.add_argument("--acma", metavar="DOSYA", help=argparse.SUPPRESS)  # pencere açmaz, adresi dosyaya yazar (testler)
     k.set_defaults(is_=pencere)
+    alt.add_parser("kontrol", help="bu bilgisayarda gerekenler çalışıyor mu bak (kiralamaz)").set_defaults(is_=kontrol)
     alt.add_parser("iptal", help="süren kurulumu durdur ve makineyi sil").set_defaults(is_=iptal)
     k = alt.add_parser("ayar", help="kalıcı ayarları göster ya da değiştir (örnek: max_saatlik_usd=0.4)")
     k.add_argument("deger", nargs="*", metavar="AD=DEGER")
@@ -350,12 +356,17 @@ def ana(argv=None):
     try:
         if len(argv) == 2 and argv[0] == "_bekci":
             bekci.calis(argv[1])
+        if argv == ["_dene"]:
+            from . import kontrol as k
+            k.bekle()
         s = ayristirici().parse_args(argv)
         return s.is_(s) or 0
     except Hata as e:
         if "--json" in argv:
             _json_yaz({"hata": str(e)})
         print(f"Hata: {e}", file=sys.stderr)
+        if sys.stderr is None:  # Windows'ta çift tıklanarak açılmış
+            sistem.kutu(str(e))
         return 1
     except (KeyboardInterrupt, EOFError, akis.Iptal):
         print("\nİptal edildi.", file=sys.stderr)

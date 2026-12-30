@@ -1,1 +1,2 @@
-"""Vast.ai üzerinde Ollama modeli kiralayıp çalıştıran araç."""
+"""Vast.ai'de Ollama modeli kiralar, çalıştırır, siler."""
+__version__ = "0.4.0"

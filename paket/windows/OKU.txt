@@ -1,0 +1,30 @@
+BULUT MODEL (deneme sürümü)
+
+Büyük bir Ollama modelini, Vast.ai'de saatlik kiralanan bir ekran kartında
+çalıştırır. Kendi Vast.ai hesabın ve kredin gerekir. Python kurman gerekmez.
+
+KURULUM
+1. Zip dosyasının tamamını bir klasöre çıkar (sağ tık > Tümünü ayıkla).
+2. Kontrol.bat dosyasına çift tıkla. Hiçbir şey kiralamaz, yalnızca bu
+   bilgisayarda her şeyin çalışıp çalışmadığına bakar. Sonunda
+   "Her şey hazır." yazmalı. [SORUN] görürsen program açılmadan önce bunu
+   bildir: https://github.com/bartualperen/bulut-model/issues
+3. BulutModel.bat dosyasına çift tıkla. Program Vast.ai hesabını bağlamayı
+   adım adım anlatır.
+
+Windows "kişisel bilgisayarınızı korudu" derse: Ek bilgi > Yine de çalıştır.
+
+PARA
+- Fiyatı onaylamadan hiçbir şey kiralanmaz.
+- Pencereyi kapatmak makineyi KAPATMAZ, ücret işlemeye devam eder.
+  İşin bitince "Bitir ve makineyi sil" düğmesine bas.
+- Unutursan makine kullanılmayınca (30 dk) ya da süresi dolunca kendini siler.
+- Bu bir deneme sürümü: ilk kullanımda işin bitince
+  https://cloud.vast.ai/instances/ sayfasında makine kalmadığına kendin de bak.
+
+GİZLİLİK
+Kiralanan makine başkasına aittir. Modele şifre ya da özel bilgi yazma.
+
+KALDIRMA
+Önce açık oturumu bitir, sonra klasörü sil. Ayarların ve API anahtarın
+%LOCALAPPDATA%\bulut-model klasöründedir, istersen onu da sil.

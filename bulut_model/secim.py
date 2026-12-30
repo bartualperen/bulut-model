@@ -5,7 +5,7 @@ import re
 import urllib.error
 import urllib.request
 
-from . import ayar
+from . import ayar, sistem
 from .ayar import Hata, c
 
 GB = 10 ** 9
@@ -31,7 +31,7 @@ def model_boyutu(model):
         f"{ayar.kayit_adresi()}/v2/{ad}/manifests/{etiket}",
         headers={"Accept": "application/vnd.docker.distribution.manifest.v2+json"})
     try:
-        with urllib.request.urlopen(istek, timeout=30) as y:
+        with urllib.request.urlopen(istek, timeout=30, context=sistem.https()) as y:
             katmanlar = json.load(y)["layers"]
         toplam = sum(int(k["size"]) for k in katmanlar)
     except urllib.error.HTTPError as e:

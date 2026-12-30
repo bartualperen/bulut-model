@@ -4,16 +4,19 @@ Ekran kartın yetmediğinde büyük bir Ollama modelini, saatlik kiralanan bir e
 Vast.ai'de uygun makineyi bulur, sen fiyatı onaylayınca kiralar, modeli kurar ve bu bilgisayara
 `http://127.0.0.1:11435` adresinden bağlar. İşin bitince makineyi siler.
 
-> **Windows sürümü hazırlanıyor.** `BulutModel.exe`, Windows'ta denendikten sonra
-> [Releases](https://github.com/bartualperen/bulut-model/releases) sayfasına konacak. Linux'ta şimdiden çalışır.
+**[Windows paketini indir](https://github.com/bartualperen/bulut-model/releases)** (Windows 10/11, deneme sürümü)
 
 ![Sohbet ekranı: solda modelle sohbet, sağda harcama, kalan süre ve bitirme düğmesi](paket/ekran.jpg)
 
 ## Pencere uygulaması
 
-**Windows 10/11:** `BulutModel.exe` dosyasını indirip çift tıkla. Kurulum ya da Python gerekmez.
+**Windows 10/11:** [Releases](https://github.com/bartualperen/bulut-model/releases) sayfasındaki zip'i indir ve tamamını
+bir klasöre çıkar. Python ya da başka bir şey kurman gerekmez.
 
-- İmzasız olduğu için Windows ilk açılışta "Windows kişisel bilgisayarınızı korudu" diyebilir: **Ek bilgi > Yine de çalıştır**.
+1. `Kontrol.bat` hiçbir şey kiralamadan bu bilgisayarda her şeyin çalışıp çalışmadığına bakar.
+2. `BulutModel.bat` programı açar.
+
+- Windows "kişisel bilgisayarınızı korudu" derse: **Ek bilgi > Yine de çalıştır**.
 - Program ilk açılışta Vast.ai hesabını bağlamayı adım adım anlatır. Herkes **kendi** hesabını ve kredisini kullanır.
 - Model seç, makineyi ve fiyatı onayla, 5–15 dakika bekle, pencerede sohbet et. Aynı anda başka programlar da
   gösterilen Ollama adresini kullanabilir.
@@ -25,17 +28,16 @@ Vast.ai'de uygun makineyi bulur, sen fiyatı onaylayınca kiralar, modeli kurar 
 Pencere, bilgisayarındaki Edge ya da Chrome ile açılan yerel bir sayfadır; internetten ya da ağdan erişilemez.
 Ayarlar ve anahtar Windows'ta `%LOCALAPPDATA%\bulut-model` klasöründedir.
 
-### .exe'yi üretmek
+### Windows paketini üretmek
 
-PyInstaller yalnızca çalıştığı sistem için derler, bu yüzden Windows'ta:
+Windows gerekmez. Python'un [taşınabilir paketini](https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip)
+indirip şunu çalıştır; sonuç `dist/` klasörüne yazılır:
 
+```bash
+python3 paket/zip_yap.py python-3.14.11-embed-amd64.zip
 ```
-pip install pyinstaller pytest asyncssh
-pyinstaller paket/BulutModel.spec
-python -m pytest tests/test_sistem.py tests/test_secim.py tests/test_pencere.py
-```
 
-`BULUT_MODEL_EXE=dist\BulutModel.exe` tanımlıysa aynı testler hazır `.exe` ile çalışır.
+Tek dosyalık `.exe` isteyen Windows'ta `pyinstaller paket/BulutModel.spec` kullanabilir (henüz denenmedi).
 
 ## Komut satırı
 
@@ -54,6 +56,7 @@ sayfası da bu aracı kullanır; onunla kurulduysa komut `bulut-model` olarak he
 | Komut | Ne yapar |
 |---|---|
 | `bulut-model pencere` | Pencere uygulamasını açar |
+| `bulut-model kontrol` | Bu bilgisayarda gerekenler çalışıyor mu bakar, kiralamaz |
 | `bulut-model ara qwen3:32b` | Uygun makineleri ve fiyatı gösterir, **kiralamaz** |
 | `bulut-model baslat qwen3:32b` | Fiyatı gösterir, onayınla kiralar ve modeli açar |
 | `bulut-model durum` | Kalan süre, tahmini harcama, açık kalmış makineler |
@@ -103,4 +106,5 @@ Yine de makine başkasına aittir: gerçek müşteri verisi gönderme.
 
 ## Test
 
-`tests/calistir.sh` sahte bir Vast.ai ile çalışır, kredi harcamaz.
+`tests/calistir.sh` sahte bir Vast.ai ile çalışır, kredi harcamaz. Windows'ta: `pip install pytest asyncssh`, sonra
+`python -m pytest tests/test_sistem.py tests/test_secim.py tests/test_pencere.py`.

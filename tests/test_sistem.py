@@ -6,7 +6,7 @@ import sys
 import time
 
 import pytest
-from conftest import KOK, WINDOWS, bekle
+from conftest import BIN, KOK, WINDOWS, bekle
 
 from bulut_model import akis, ayar, sistem, uzak
 
@@ -69,6 +69,20 @@ def test_ssh_yolu_bosluk_ve_turkce(tmp_path, monkeypatch):
     cikti = subprocess.run(k, capture_output=True, timeout=20).stdout.decode("utf-8", "replace").replace("\\", "/")
     satir = next(s for s in cikti.lower().splitlines() if s.startswith("userknownhostsfile"))
     assert satir.strip().strip('"').endswith("/bulut-model/known_hosts.x") and satir.count("known_hosts") == 1
+
+
+def test_kontrol_kiralamaz_ve_oturuma_dokunmaz(o):
+    env = {"BULUT_MODEL_HIZ": "1", "VAST_API_KEY": ""}
+    if not WINDOWS:  # gerçek ssh, sahte bildirim
+        (o.tmp / "bin").mkdir()
+        (o.tmp / "bin/notify-send").symlink_to(BIN / "notify-send")
+        env["PATH"] = f"{o.tmp / 'bin'}:/usr/bin:/bin"
+    kod, cikti = o.calistir("kontrol", **env)
+    assert kod == 0 and "Her şey hazır." in cikti and cikti.count("[TAMAM]") + cikti.count("[UYARI] Bildirim") == 10, cikti
+    assert not (o.durum_dizini / "oturum.json").exists() and not o.ayar_dizini.exists()
+    assert {y for y, *_ in o.vast.istekler} == {"GET"}
+    kod, cikti = o.calistir("kontrol", **env, BULUT_MODEL_KAYIT="http://127.0.0.1:9")
+    assert kod == 1 and "[SORUN] Ollama kütüphanesi" in cikti and "1 sorun var" in cikti
 
 
 @pytest.mark.skipif(not WINDOWS, reason="yalnızca Windows")

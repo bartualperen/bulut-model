@@ -5,7 +5,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import ayar
+from . import ayar, sistem
 from .ayar import ETIKET_ON, Hata, c, sn
 
 
@@ -28,7 +28,7 @@ class Vast:
     def __init__(self, anahtar):
         self._anahtar = anahtar
         self._kok = ayar.api_adresi()
-        self._ac = urllib.request.build_opener(_Yonlendirme())
+        self._ac = urllib.request.build_opener(_Yonlendirme(), urllib.request.HTTPSHandler(context=sistem.https()))
 
     def _tek(self, yontem, yol, govde, sure=30):
         istek = urllib.request.Request(

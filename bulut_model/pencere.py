@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 import secrets
+import socketserver
 import threading
 import time
 import traceback
@@ -32,6 +33,14 @@ AYARLAR = {"max_saatlik_usd", "max_oturum_usd", "saat", "bosta_dakika", "oto_uza
 KAPANMA = 10  # pencere bu kadar saniye yoksa program kapanır (sayfa yenilemeye yeter)
 
 
+class _Sunucu(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):  # HTTPServer burada bilgisayarın adını sorar; Windows'ta saniyeler sürebiliyor
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 class Uygulama:
     def __init__(self):
         self.kod = secrets.token_urlsafe(24)  # adreste gider, tek kullanımlık
@@ -42,8 +51,7 @@ class Uygulama:
 
         class Istek(_Istek):
             uyg = dis
-        self.sunucu = ThreadingHTTPServer(("127.0.0.1", 0), Istek)
-        self.sunucu.daemon_threads = True
+        self.sunucu = _Sunucu(("127.0.0.1", 0), Istek)
         self.port = self.sunucu.server_port
         self.adres = f"http://127.0.0.1:{self.port}"
 
@@ -144,7 +152,7 @@ class Uygulama:
         threading.Thread(target=self.sunucu.serve_forever, daemon=True).start()
         adres = f"{self.adres}/#{self.kod}"
         if acma:
-            Path(acma).write_text(adres)
+            Path(acma).write_text(adres, encoding="utf-8")
         else:
             sistem.pencere_ac(adres, ayar.durum_dizini() / "pencere")
         try:

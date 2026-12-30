@@ -1,7 +1,9 @@
 """İşletim sistemine göre değişen her şey: kilitler, süreçler, bildirim, pencere. Linux ve Windows."""
+import functools
 import os
 import shutil
 import signal
+import ssl
 import subprocess
 import sys
 import threading
@@ -21,6 +23,17 @@ SSH_YOK = ("Windows'un OpenSSH istemcisi bulunamadı. Ayarlar > Sistem > İsteğ
 
 def ssh_var():
     return bool(shutil.which("ssh") and shutil.which("ssh-keygen"))
+
+
+@functools.cache
+def https():
+    """Windows kök sertifikaları ancak gerektikçe indirir; yeni bir bilgisayarda Python onları göremeyebilir.
+    Bu yüzden Windows paketine Mozilla'nın listesi (kokler.pem) de konur."""
+    b = ssl.create_default_context()
+    ek = Path(__file__).with_name("kokler.pem")
+    if ek.exists():
+        b.load_verify_locations(cadata=ek.read_text(encoding="ascii"))
+    return b
 
 
 # ── dosyalar ──
@@ -173,6 +186,13 @@ def iptal_dinle(dosya):
 
 
 # ── masaüstü ──
+def kutu(metin):
+    """Konsolu olmayan program hatasını yalnızca böyle gösterebilir."""
+    if WINDOWS:
+        import ctypes
+        ctypes.WinDLL("user32").MessageBoxW(None, metin, "Bulut Model", 0x10)
+
+
 _TOAST = """$ErrorActionPreference='Stop'
 [void][Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime]
 $x=[Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent('ToastText02')
@@ -213,6 +233,8 @@ def _tarayici():
 def pencere_ac(adres, profil):
     """Uygulama penceresini açar; uygun tarayıcı yoksa varsayılan tarayıcıda sekme açar."""
     if t := _tarayici():
+        if t.startswith("/snap/"):  # snap tarayıcılar gizli klasörlere yazamaz
+            profil = Path.home() / "snap" / Path(t).name / "common/bulut-model"
         try:
             subprocess.Popen([t, f"--app={adres}", f"--user-data-dir={profil}", "--no-first-run",
                               "--no-default-browser-check", "--window-size=1120,820"], stdin=subprocess.DEVNULL,
