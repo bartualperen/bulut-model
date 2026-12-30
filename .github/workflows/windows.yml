@@ -1,0 +1,59 @@
+# Windows'ta testleri çalıştırır, BulutModel.exe'yi üretir ve aynı testleri hazır .exe ile yineler.
+name: windows
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  derle:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install pyinstaller==6.22.3 pytest==9.2.0 asyncssh==2.25.0
+      - name: Testler (kaynak kod)
+        run: python -m pytest -q -rs tests/test_sistem.py tests/test_secim.py tests/test_pencere.py
+      - name: Derle
+        run: pyinstaller --noconfirm paket/BulutModel.spec
+      - name: Testler (BulutModel.exe)
+        env:
+          BULUT_MODEL_EXE: ${{ github.workspace }}\dist\BulutModel.exe
+        run: python -m pytest -q tests/test_pencere.py
+      - name: Pencere gerçekten açılıyor mu
+        shell: pwsh
+        run: paket/pencere_denemesi.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ekran
+          path: pencere.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BulutModel-windows
+          path: dist/BulutModel.exe
+          if-no-files-found: error
+
+  # Yalnızca etiketlerde ve yalnızca yukarıdaki testler geçtiyse.
+  yayinla:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: derle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: BulutModel-windows
+      - run: gh release create "$GITHUB_REF_NAME" BulutModel.exe --verify-tag --title "Bulut Model ${GITHUB_REF_NAME#v}" --notes-file paket/SURUM.md
+        env:
+          GH_TOKEN: ${{ github.token }}

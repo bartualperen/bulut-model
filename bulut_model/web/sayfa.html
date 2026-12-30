@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bulut Model</title>
+<link rel="icon" href="/simge.svg">
+<link rel="stylesheet" href="/sayfa.css">
+</head>
+<body>
+<header>
+  <img src="/simge.svg" alt="" width="28" height="28">
+  <strong>Bulut Model</strong>
+  <span class="bosluk"></span>
+  <button class="duz" id="kredi" data-ac="kredi" title="Vast.ai kredi sayfasını aç" hidden></button>
+  <button class="duz" id="ayar-ac" hidden>Ayarlar</button>
+</header>
+<div id="uyarilar" aria-live="polite"></div>
+
+<main>
+<section id="g-yukleniyor" class="dar"><p class="soluk">Durum okunuyor…</p></section>
+
+<section id="g-kurulum" class="dar" hidden>
+  <h1>Önce Vast.ai hesabını bağla</h1>
+  <p class="giris">Model, saatlik kiralanan bir ekran kartında çalışır. Ücreti Vast.ai alır. Sen bir fiyatı onaylamadan hiçbir şey kiralanmaz.</p>
+  <ol class="adimlar">
+    <li><div><b>Vast.ai'de hesap aç</b></div><button class="ikinci" data-ac="kayit">Vast.ai'yi aç</button></li>
+    <li><div><b>Kredi yükle</b><p>Denemek için 5–10 dolar yeter. Otomatik yüklemeyi (auto billing) kapalı tut; böylece yüklediğinden fazlası harcanamaz.</p></div><button class="ikinci" data-ac="kredi">Kredi sayfası</button></li>
+    <li><div><b>API anahtarı oluştur</b><p>Yetki seçebiliyorsan <code>misc</code>, <code>user_read</code>, <code>instance_read</code> ve <code>instance_write</code> yeterli.</p></div><button class="ikinci" data-ac="anahtar">Anahtar sayfası</button></li>
+    <li><form id="f-anahtar"><label for="anahtar"><b>Anahtarı buraya yapıştır</b></label>
+      <div class="satir"><input id="anahtar" type="password" autocomplete="off" spellcheck="false" required><button class="ana">Bağla</button></div>
+      <p>Anahtar yalnızca bu bilgisayarda saklanır, kiralanan makineye gönderilmez.</p></form></li>
+  </ol>
+</section>
+
+<section id="g-secim" class="dar" hidden>
+  <h1>Hangi modeli çalıştıralım?</h1>
+  <form id="f-ara" class="satir">
+    <label class="gizli" for="model">Model adı</label>
+    <input id="model" placeholder="örnek: qwen3.8:27b" autocomplete="off" spellcheck="false" required>
+    <button class="ana">Makine ara</button>
+  </form>
+  <div id="oneriler" class="oneriler" role="group" aria-label="Önerilen modeller"></div>
+  <p class="soluk">Ollama kütüphanesindeki her modeli yazabilirsin. <button class="bag" data-ac="modeller">Kütüphaneye bak</button></p>
+  <div id="sonuclar" hidden>
+    <h2 id="sonuc-baslik"></h2>
+    <p id="sonuc-alt" class="soluk"></p>
+    <ul id="teklifler" class="teklifler"></ul>
+  </div>
+  <p id="sinirlar" class="sinirlar"></p>
+  <p id="son-oturum" class="soluk"></p>
+</section>
+
+<section id="g-ilerleme" class="dar" hidden>
+  <h1 id="i-baslik"></h1>
+  <p id="i-alt" class="soluk"></p>
+  <ol id="i-adimlar" class="durak"></ol>
+  <p id="i-not" class="soluk"></p>
+  <button id="i-iptal" class="tehlike">İptal et ve makineyi sil</button>
+</section>
+
+<section id="g-sorun" class="dar" hidden>
+  <h1>Bir makine açık kalmış olabilir</h1>
+  <p class="giris">Son işlem tamamlanmadı. Makine açıksa ücret işlemeye devam eder. Silmeyi buradan yeniden deneyebilir ya da Vast.ai'de kendin kontrol edebilirsin.</p>
+  <div class="satir"><button class="tehlike" id="s-sil">Makineyi sil</button><button class="ikinci" data-ac="makineler">Vast.ai'de kontrol et</button></div>
+</section>
+
+<section id="g-hazir" hidden>
+  <div class="sohbet">
+    <div id="mesajlar" tabindex="0" role="log" aria-label="Sohbet">
+      <div id="bos-sohbet"><h1>Model hazır</h1><p>Aşağıya yaz ve gönder. İlk yanıt biraz gecikebilir.</p>
+      <p class="soluk">Sohbet kaydedilmez, pencere kapanınca silinir. Makine başkasına ait olduğu için şifre ya da özel bilgi yazma.</p></div>
+    </div>
+    <form id="f-sohbet">
+      <label class="gizli" for="yazi">Mesaj</label>
+      <textarea id="yazi" rows="1" placeholder="Mesajını yaz"></textarea>
+      <button class="ana" id="gonder">Gönder</button>
+    </form>
+    <div class="sohbet-alt"><span class="soluk">Enter gönderir, Shift+Enter yeni satır açar</span><button class="bag" id="yeni-sohbet">Yeni sohbet</button></div>
+  </div>
+  <aside class="taksimetre" aria-label="Oturum">
+    <div class="dama"></div>
+    <div class="tm-ad"><b id="t-model"></b><span id="t-gpu"></span></div>
+    <div class="tm-tutar" id="t-tutar"></div>
+    <progress id="t-sinir" max="1" value="0" aria-label="Harcama sınırına göre"></progress>
+    <div class="tm-kucuk"><span id="t-saatlik"></span><span id="t-sinir-yazi"></span></div>
+    <dl>
+      <div><dt>Kalan süre</dt><dd id="t-kalan"></dd></div>
+      <div><dt>Silinme saati</dt><dd id="t-bitis"></dd></div>
+      <div><dt>Bağlam</dt><dd id="t-baglam"></dd></div>
+      <div><dt>Ekran kartı belleği</dt><dd id="t-vram"></dd></div>
+    </dl>
+    <button id="t-uzat" class="tm-dugme">1 saat uzat</button>
+    <button id="t-bitir" class="tm-dugme tm-bitir">Bitir ve makineyi sil</button>
+    <div class="tm-adres"><span>Başka programlardan kullanmak için Ollama adresi</span>
+      <button id="t-adres" title="Kopyala"></button></div>
+  </aside>
+</section>
+</main>
+
+<dialog id="d-kirala"><form method="dialog">
+  <h2>Bu makine kiralansın mı?</h2>
+  <div id="k-ozet" class="ozet"></div>
+  <p id="k-not" class="soluk"></p>
+  <div class="dugmeler"><button class="ikinci" value="hayir">Vazgeç</button><button class="ana" value="evet">Kirala ve başlat</button></div>
+</form></dialog>
+
+<dialog id="d-uzat"><form method="dialog">
+  <h2>Oturum 1 saat uzatılsın mı?</h2>
+  <div id="u-ozet" class="ozet"></div>
+  <p id="u-not" class="soluk"></p>
+  <div class="dugmeler"><button class="ikinci" value="hayir">Vazgeç</button><button class="ana" value="evet" id="u-evet">Uzat</button></div>
+</form></dialog>
+
+<dialog id="d-bitir"><form method="dialog">
+  <h2>Makine silinsin mi?</h2>
+  <p id="b-metin"></p>
+  <div class="dugmeler"><button class="ikinci" value="hayir">Vazgeç</button><button class="tehlike" value="evet">Makineyi sil</button></div>
+</form></dialog>
+
+<dialog id="d-ayar"><form id="f-ayar">
+  <h2>Ayarlar</h2>
+  <p class="soluk">Harcama sınırı ve otomatik uzatma açık oturumda da geçerlidir, diğerleri bir sonraki oturumda.</p>
+  <div class="alanlar">
+    <label>Saatlik en yüksek fiyat (dolar)<input name="max_saatlik_usd" inputmode="decimal"></label>
+    <label>Oturum başına en çok (dolar)<input name="max_oturum_usd" inputmode="decimal"></label>
+    <label>Süre (saat)<input name="saat" inputmode="decimal"></label>
+    <label>Kullanılmazsa sil (dakika)<input name="bosta_dakika" inputmode="numeric"></label>
+  </div>
+  <label class="kutu"><input type="checkbox" name="oto_uzat"> Süre dolarken modeli kullanıyorsam, oturum sınırına kadar kendiliğinden uzat</label>
+  <details><summary>Gelişmiş</summary><div class="alanlar">
+    <label>Bağlam (token), 0 = sığan en büyük<input name="baglam" inputmode="numeric"></label>
+    <label>Yerel port<input name="yerel_port" inputmode="numeric"></label>
+    <label class="genis">Şu ülkelerden kiralama (örnek: CN, RU)<input name="haric_ulkeler" autocomplete="off" spellcheck="false"></label>
+  </div></details>
+  <p id="a-hata" class="hata" role="alert" hidden></p>
+  <div class="dugmeler"><button type="button" class="bag" id="a-anahtar">Anahtarı kaldır</button><span class="bosluk"></span><button type="button" class="ikinci" id="a-kapat">Vazgeç</button><button class="ana">Kaydet</button></div>
+</form></dialog>
+
+<div id="kapandi" hidden><div><h1>Program kapandı</h1><p>Bu pencereyi kapatıp Bulut Model'i yeniden aç. Açık bir makine varsa çalışmaya devam eder, programda yine görünür.</p></div></div>
+<script src="/sayfa.js"></script>
+</body>
+</html>
